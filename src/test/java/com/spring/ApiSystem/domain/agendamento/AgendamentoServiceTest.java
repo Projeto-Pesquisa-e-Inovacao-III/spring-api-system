@@ -90,7 +90,7 @@ class AgendamentoServiceTest {
         Agendamento agendamento = criarAgendamentoPendente(LocalDateTime.now().minusHours(2));
         ReqCadastrarResumoAgendamentoDTO dto = new ReqCadastrarResumoAgendamentoDTO(
                 "Resumo da aula",
-                List.of(GrupoMuscular.PEITO)
+                List.of(GrupoMuscular.CHEST)
         );
         ReqCadastrarHistoricoAgendamentoDTO historicoDto = criarHistoricoDto();
 
@@ -120,7 +120,7 @@ class AgendamentoServiceTest {
         Agendamento agendamento = criarAgendamentoAprovado(LocalDateTime.now().minusHours(2));
         ReqCadastrarResumoAgendamentoDTO dto = new ReqCadastrarResumoAgendamentoDTO(
                 "Resumo da aula",
-                List.of(GrupoMuscular.PEITO)
+                List.of(GrupoMuscular.CHEST)
         );
 
         when(jpaUserDetailsService.getCurrentUser()).thenReturn(usuarioPersonal);

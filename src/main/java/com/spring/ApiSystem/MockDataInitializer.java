@@ -277,7 +277,7 @@ public class MockDataInitializer implements CommandLineRunner {
                             String mensagemFinal = sb.substring(0, 200);
 
                             ResumoAgendamento resumo = new ResumoAgendamento(null, aluno, personal, agendamentoSalvo,
-                                    mensagemFinal, List.of(GrupoMuscular.PEITO, GrupoMuscular.COSTAS));
+                                    mensagemFinal, List.of(GrupoMuscular.CHEST, GrupoMuscular.BACK));
                             resumoAgendamentoRepository.save(resumo);
                             resumoIndex++;
                             

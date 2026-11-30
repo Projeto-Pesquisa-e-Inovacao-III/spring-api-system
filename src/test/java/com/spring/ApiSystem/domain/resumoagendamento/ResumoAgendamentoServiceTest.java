@@ -53,7 +53,7 @@ class ResumoAgendamentoServiceTest {
         Aluno aluno = new Aluno();
         Personal personal = new Personal();
         Agendamento agendamento = new Agendamento();
-        List<GrupoMuscular> grupos = List.of(GrupoMuscular.PEITO);
+        List<GrupoMuscular> grupos = List.of(GrupoMuscular.CHEST);
         ResumoAgendamento salvo = new ResumoAgendamento(1L, aluno, personal, agendamento, "Resumo", grupos);
         ResCadastrarResumoAgendamentoDTO dto = new ResCadastrarResumoAgendamentoDTO(1L, 2L, "Resumo", grupos);
 
@@ -109,7 +109,7 @@ class ResumoAgendamentoServiceTest {
                 "Personal",
                 LocalDateTime.now(),
                 "Resumo",
-                List.of(GrupoMuscular.PEITO)
+                List.of(GrupoMuscular.CHEST)
         )));
 
         PaginaCursor<ResResumoAgendamentoAlunoDTO> pagina =
@@ -148,7 +148,7 @@ class ResumoAgendamentoServiceTest {
                         "Personal",
                         LocalDateTime.now(),
                         "Resumo",
-                        List.of(GrupoMuscular.PEITO)
+                        List.of(GrupoMuscular.CHEST)
                 )));
 
         PaginaCursor<ResResumoAgendamentoAlunoDTO> pagina =
