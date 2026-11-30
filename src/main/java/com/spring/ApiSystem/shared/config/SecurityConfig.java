@@ -74,19 +74,7 @@ public class SecurityConfig {
                                         auth.requestMatchers(HttpMethod.POST,
                                                         "/api/alunos/cadastro",
                                                         "/api/personais/cadastro",
-git add src/main/java/com/spring/ApiSystem/MockDataInitializer.java \
-  src/main/java/com/spring/ApiSystem/domain/agendamento \
-  src/main/java/com/spring/ApiSystem/domain/resumoagendamento/ResumoAgendamentoRepository.java \
-  src/main/java/com/spring/ApiSystem/domain/usuario/exception/NaoAutorizadoException.java \
-  src/main/java/com/spring/ApiSystem/shared/config/SecurityConfig.java \
-  src/main/java/com/spring/ApiSystem/shared/handler/GlobalExceptionHandler.java \
-  src/test/java/com/spring/ApiSystem/domain/agendamentogit add src/main/java/com/spring/ApiSystem/MockDataInitializer.java \
-  src/main/java/com/spring/ApiSystem/domain/agendamento \
-  src/main/java/com/spring/ApiSystem/domain/resumoagendamento/ResumoAgendamentoRepository.java \
-  src/main/java/com/spring/ApiSystem/domain/usuario/exception/NaoAutorizadoException.java \
-  src/main/java/com/spring/ApiSystem/shared/config/SecurityConfig.java \
-  src/main/java/com/spring/ApiSystem/shared/handler/GlobalExceptionHandler.java \
-  src/test/java/com/spring/ApiSystem/domain/agendamento                                                        "/api/usuarios/login",
+                                                        "/api/usuarios/login",
                                                         "/api/produtos-contratados/pagamento",
                                                         "/api/password-reset/**").permitAll();
 
