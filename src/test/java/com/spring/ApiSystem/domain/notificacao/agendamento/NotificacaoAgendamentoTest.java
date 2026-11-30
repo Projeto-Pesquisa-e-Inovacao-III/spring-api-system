@@ -91,7 +91,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Solicitação de reagendamento de Agendamento", emailAluno.assunto());
         assertTrue(emailAluno.corpo().contains("João Silva"));
         assertTrue(emailAluno.corpo().contains("Carlos Personal"));
-        assertTrue(emailAluno.corpo().contains("2025-11-30"));
+        assertTrue(emailAluno.corpo().contains("30/11/2025"));
         assertTrue(emailAluno.corpo().contains("14:30"));
         assertTrue(emailAluno.corpo().contains("enviado para aprovação"));
 
@@ -101,7 +101,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Novo Reagendamento Recebido", emailPersonal.assunto());
         assertTrue(emailPersonal.corpo().contains("Carlos Personal"));
         assertTrue(emailPersonal.corpo().contains("João Silva"));
-        assertTrue(emailPersonal.corpo().contains("2025-11-30"));
+        assertTrue(emailPersonal.corpo().contains("30/11/2025"));
         assertTrue(emailPersonal.corpo().contains("14:30"));
         assertTrue(emailPersonal.corpo().contains("solicitação de reagendamento"));
     }
@@ -126,7 +126,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Solicitação de reagendamento de Agendamento", emailPersonal.assunto());
         assertTrue(emailPersonal.corpo().contains("Carlos Personal"));
         assertTrue(emailPersonal.corpo().contains("João Silva"));
-        assertTrue(emailPersonal.corpo().contains("2025-11-30"));
+        assertTrue(emailPersonal.corpo().contains("30/11/2025"));
         assertTrue(emailPersonal.corpo().contains("14:30"));
         assertTrue(emailPersonal.corpo().contains("enviado para aprovação"));
 
@@ -136,7 +136,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Novo Reagendamento Recebido", emailAluno.assunto());
         assertTrue(emailAluno.corpo().contains("João Silva"));
         assertTrue(emailAluno.corpo().contains("Carlos Personal"));
-        assertTrue(emailAluno.corpo().contains("2025-11-30"));
+        assertTrue(emailAluno.corpo().contains("30/11/2025"));
         assertTrue(emailAluno.corpo().contains("14:30"));
         assertTrue(emailAluno.corpo().contains("solicitação de reagendamento"));
     }
@@ -177,7 +177,7 @@ public class NotificacaoAgendamentoTest {
 
         // Verificando que ambos os emails contêm a data e hora corretas
         for (Email email : emailsEnviados) {
-            assertTrue(email.corpo().contains("2025-12-15"));
+            assertTrue(email.corpo().contains("15/12/2025"));
             assertTrue(email.corpo().contains("10:00"));
         }
     }
@@ -201,7 +201,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Agendamento Aprovado", emailEnviado.assunto());
         assertTrue(emailEnviado.corpo().contains("João Silva"));
         assertTrue(emailEnviado.corpo().contains("Carlos Personal"));
-        assertTrue(emailEnviado.corpo().contains("2025-11-30"));
+        assertTrue(emailEnviado.corpo().contains("30/11/2025"));
         assertTrue(emailEnviado.corpo().contains("14:30"));
         assertTrue(emailEnviado.corpo().contains("foi aprovado"));
     }
@@ -225,7 +225,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Agendamento Aprovado", emailEnviado.assunto());
         assertTrue(emailEnviado.corpo().contains("Carlos Personal"));
         assertTrue(emailEnviado.corpo().contains("João Silva"));
-        assertTrue(emailEnviado.corpo().contains("2025-11-30"));
+        assertTrue(emailEnviado.corpo().contains("30/11/2025"));
         assertTrue(emailEnviado.corpo().contains("14:30"));
         assertTrue(emailEnviado.corpo().contains("foi aprovado"));
     }
@@ -266,7 +266,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Agendamento Concluído", emailEnviado.assunto());
         assertTrue(emailEnviado.corpo().contains("João Silva"));
         assertTrue(emailEnviado.corpo().contains("Carlos Personal"));
-        assertTrue(emailEnviado.corpo().contains("2025-11-30"));
+        assertTrue(emailEnviado.corpo().contains("30/11/2025"));
         assertTrue(emailEnviado.corpo().contains("14:30"));
         assertTrue(emailEnviado.corpo().contains("foi concluído com sucesso"));
     }
@@ -290,7 +290,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Registro de Ausência", emailEnviado.assunto());
         assertTrue(emailEnviado.corpo().contains("João Silva"));
         assertTrue(emailEnviado.corpo().contains("Carlos Personal"));
-        assertTrue(emailEnviado.corpo().contains("2025-11-30"));
+        assertTrue(emailEnviado.corpo().contains("30/11/2025"));
         assertTrue(emailEnviado.corpo().contains("14:30"));
         assertTrue(emailEnviado.corpo().contains("registrou uma ausência"));
         assertTrue(emailEnviado.corpo().contains("saldo do agendamento retornará à sua conta"));
@@ -315,7 +315,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Registro de Ausência", emailEnviado.assunto());
         assertTrue(emailEnviado.corpo().contains("João Silva"));
         assertTrue(emailEnviado.corpo().contains("Carlos Personal"));
-        assertTrue(emailEnviado.corpo().contains("2025-11-30"));
+        assertTrue(emailEnviado.corpo().contains("30/11/2025"));
         assertTrue(emailEnviado.corpo().contains("14:30"));
         assertTrue(emailEnviado.corpo().contains("registrou sua ausência"));
     }
@@ -339,7 +339,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Justificativa de Ausência Aceita", emailEnviado.assunto());
         assertTrue(emailEnviado.corpo().contains("João Silva"));
         assertTrue(emailEnviado.corpo().contains("Carlos Personal"));
-        assertTrue(emailEnviado.corpo().contains("2025-11-30"));
+        assertTrue(emailEnviado.corpo().contains("30/11/2025"));
         assertTrue(emailEnviado.corpo().contains("14:30"));
         assertTrue(emailEnviado.corpo().contains("registrou sua ausência"));
         assertTrue(emailEnviado.corpo().contains("saldo do agendamento retornará à sua conta"));
@@ -364,7 +364,7 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Agendamento Cancelado", emailEnviado.assunto());
         assertTrue(emailEnviado.corpo().contains("Carlos Personal"));
         assertTrue(emailEnviado.corpo().contains("João Silva"));
-        assertTrue(emailEnviado.corpo().contains("2025-11-30"));
+        assertTrue(emailEnviado.corpo().contains("30/11/2025"));
         assertTrue(emailEnviado.corpo().contains("14:30"));
         assertTrue(emailEnviado.corpo().contains("cancelou o agendamento"));
     }
@@ -388,10 +388,40 @@ public class NotificacaoAgendamentoTest {
         assertEquals("Agendamento Cancelado", emailEnviado.assunto());
         assertTrue(emailEnviado.corpo().contains("João Silva"));
         assertTrue(emailEnviado.corpo().contains("Carlos Personal"));
-        assertTrue(emailEnviado.corpo().contains("2025-11-30"));
+        assertTrue(emailEnviado.corpo().contains("30/11/2025"));
         assertTrue(emailEnviado.corpo().contains("14:30"));
         assertTrue(emailEnviado.corpo().contains("cancelou o agendamento"));
     }
 
+    @Test
+    @DisplayName("Deve formatar data e hora sem segundos ou nanossegundos no email e na notificação")
+    void deveFormatarDataEHoraSemSegundosOuNanossegundosNaNotificacaoEEmail() {
+        agendamento.setId(42L);
+        agendamento.setData(LocalDateTime.of(2025, 11, 30, 14, 30, 45, 123456789));
+
+        ArgumentCaptor<Email> emailCaptor = ArgumentCaptor.forClass(Email.class);
+        ArgumentCaptor<String> mensagemCaptor = ArgumentCaptor.forClass(String.class);
+
+        notificacaoAgendamentoListener.onAgendamentoCreated(agendamento);
+
+        verify(emailService, times(2)).enviarEmail(emailCaptor.capture());
+        verify(notificacaoService, times(2)).criarNotificacao(
+                anyString(), anyString(), mensagemCaptor.capture(), eq("AGENDAMENTO_CRIADO"), anyString()
+        );
+
+        for (Email email : emailCaptor.getAllValues()) {
+            assertTrue(email.corpo().contains("30/11/2025"));
+            assertTrue(email.corpo().contains("14:30"));
+            assertFalse(email.corpo().contains("14:30:45"));
+            assertFalse(email.corpo().contains("123456789"));
+        }
+
+        for (String mensagem : mensagemCaptor.getAllValues()) {
+            assertTrue(mensagem.contains("30/11/2025"));
+            assertTrue(mensagem.contains("14:30"));
+            assertFalse(mensagem.contains("14:30:45"));
+            assertFalse(mensagem.contains("123456789"));
+        }
+    }
 
 }
