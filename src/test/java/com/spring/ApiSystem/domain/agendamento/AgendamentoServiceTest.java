@@ -99,7 +99,7 @@ class AgendamentoServiceTest {
         Agendamento agendamento = criarAgendamentoPendente(LocalDateTime.now().minusHours(2));
         ReqCadastrarResumoAgendamentoDTO dto = new ReqCadastrarResumoAgendamentoDTO(
                 "Resumo da aula",
-                List.of(GrupoMuscular.PEITO)
+                List.of(GrupoMuscular.CHEST)
         );
         ReqCadastrarHistoricoAgendamentoDTO historicoDto = criarHistoricoDto();
 
@@ -129,7 +129,7 @@ class AgendamentoServiceTest {
         Agendamento agendamento = criarAgendamentoAprovado(LocalDateTime.now().minusHours(2));
         ReqCadastrarResumoAgendamentoDTO dto = new ReqCadastrarResumoAgendamentoDTO(
                 "Resumo da aula",
-                List.of(GrupoMuscular.PEITO)
+                List.of(GrupoMuscular.CHEST)
         );
 
         when(jpaUserDetailsService.getCurrentUser()).thenReturn(usuarioPersonal);
@@ -155,9 +155,9 @@ class AgendamentoServiceTest {
 
         ResumoAgendamento resumo = new ResumoAgendamento();
         resumo.setGrupoMuscular(List.of(
-                GrupoMuscular.PEITO,
+                GrupoMuscular.CHEST,
                 GrupoMuscular.TRICEPS,
-                GrupoMuscular.OMBRO
+                GrupoMuscular.SHOULDERS
         ));
 
         when(jpaUserDetailsService.getCurrentUser()).thenReturn(usuarioPersonal);
@@ -174,7 +174,7 @@ class AgendamentoServiceTest {
         assertEquals(42L, resultado.alunoId());
         assertEquals(26, resultado.totalTreinosConcluidos());
         assertEquals(2.0, resultado.frequenciaSemanal());
-        assertEquals(12, resultado.distribuicaoMuscular().size());
+        assertEquals(GrupoMuscular.values().length, resultado.distribuicaoMuscular().size());
         assertEquals(1, resultado.maxTreinosGrupo());
     }
 

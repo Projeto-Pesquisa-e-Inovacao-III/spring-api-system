@@ -36,7 +36,7 @@ class ResumoAgendamentoControllerTest {
         Long proximoCursor = 10L;
         int limit = 2;
         PaginaCursor<ResResumoAgendamentoAlunoDTO> pagina = new PaginaCursor<>(
-                List.of(new ResResumoAgendamentoAlunoDTO("Aluno", "Personal", LocalDateTime.now(), "Resumo", List.of(GrupoMuscular.PEITO))),
+                List.of(new ResResumoAgendamentoAlunoDTO("Aluno", "Personal", LocalDateTime.now(), "Resumo", List.of(GrupoMuscular.CHEST))),
                 proximoCursor
         );
 
@@ -65,4 +65,3 @@ class ResumoAgendamentoControllerTest {
         verify(resumoAgendamentoService).listarGruposMusculares();
     }
 }
-

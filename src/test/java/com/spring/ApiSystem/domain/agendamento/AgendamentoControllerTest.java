@@ -36,7 +36,7 @@ class AgendamentoControllerTest {
     void deveConfirmarConclusaoComNoContent() {
         ReqCadastrarResumoAgendamentoDTO dto = new ReqCadastrarResumoAgendamentoDTO(
                 "Resumo da aula",
-                List.of(GrupoMuscular.PEITO)
+                List.of(GrupoMuscular.CHEST)
         );
 
         ResponseEntity<Void> response = agendamentoController.confirmarConclusao(1L, dto);
