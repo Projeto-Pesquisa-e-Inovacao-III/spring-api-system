@@ -9,6 +9,7 @@ import com.spring.ApiSystem.domain.agendamento.dto.response.calendario.Agendamen
 import com.spring.ApiSystem.domain.agendamento.dto.response.detalhes.AgendamentoDetalheResponse;
 import com.spring.ApiSystem.domain.agendamento.dto.response.overview.AgendamentoOverviewResponse;
 import com.spring.ApiSystem.domain.agendamento.dto.response.solicitacao.AgendamentoSolicitacaoResponse;
+import com.spring.ApiSystem.domain.agendamento.dto.response.ResMetricasTreinoAlunoDTO;
 import com.spring.ApiSystem.domain.recomendacaotreino.RecomendacaoTreinoService;
 import com.spring.ApiSystem.domain.resumoagendamento.dto.req.ReqCadastrarResumoAgendamentoDTO;
 import com.spring.ApiSystem.domain.resumoagendamento.dto.res.ResResumoDTO;
@@ -116,6 +117,18 @@ public class AgendamentoController {
     }
 
     /* -------------------- Consultas e listagens -------------------- */
+
+    @Operation(
+            summary = "Consultar métricas de treino do aluno",
+            description = "Retorna a frequência semanal média e a distribuição de grupos musculares treinados pelo aluno nos últimos N dias (padrão 90)."
+    )
+    @GetMapping("/{alunoId}/metricas-treino")
+    public ResponseEntity<ResMetricasTreinoAlunoDTO> consultarMetricasTreinoAluno(
+            @PathVariable Long alunoId,
+            @RequestParam(name = "dias", defaultValue = "90") Integer dias
+    ) {
+        return ResponseEntity.ok(agendamentoService.consultarMetricasTreinoAluno(alunoId, dias));
+    }
 
     @Operation(summary = "Buscar solicitações por personal", description = "Retorna solicitações paginadas por tipo de usuário.")
     @GetMapping("/solicitacoes")

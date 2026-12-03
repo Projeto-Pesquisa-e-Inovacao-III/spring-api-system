@@ -2,6 +2,7 @@ package com.spring.ApiSystem.domain.agendamento;
 
 import com.spring.ApiSystem.domain.resumoagendamento.dto.req.ReqCadastrarResumoAgendamentoDTO;
 import com.spring.ApiSystem.domain.resumoagendamento.enums.GrupoMuscular;
+import com.spring.ApiSystem.domain.agendamento.dto.response.ResMetricasTreinoAlunoDTO;
 import com.spring.ApiSystem.shared.service.PageableService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Testes do AgendamentoController - Confirmar Conclusao")
@@ -42,5 +44,28 @@ class AgendamentoControllerTest {
         assertEquals(204, response.getStatusCode().value());
         verify(agendamentoService).confirmarConclusao(1L, dto);
     }
-}
 
+    @Test
+    @DisplayName("GET /api/agendamentos/{alunoId}/metricas-treino - Deve repassar dias padrão")
+    void deveConsultarMetricasComDiasPadrao() {
+        ResMetricasTreinoAlunoDTO dto = new ResMetricasTreinoAlunoDTO(
+                42L, 90, null, null, 0, 0.0, 0, List.of()
+        );
+        when(agendamentoService.consultarMetricasTreinoAluno(42L, 90)).thenReturn(dto);
+
+        ResponseEntity<ResMetricasTreinoAlunoDTO> response =
+                agendamentoController.consultarMetricasTreinoAluno(42L, 90);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(dto, response.getBody());
+        verify(agendamentoService).consultarMetricasTreinoAluno(42L, 90);
+    }
+
+    @Test
+    @DisplayName("GET /api/agendamentos/{alunoId}/metricas-treino?dias=30 - Deve repassar dias")
+    void deveConsultarMetricasComDiasCustomizado() {
+        agendamentoController.consultarMetricasTreinoAluno(42L, 30);
+
+        verify(agendamentoService).consultarMetricasTreinoAluno(42L, 30);
+    }
+}

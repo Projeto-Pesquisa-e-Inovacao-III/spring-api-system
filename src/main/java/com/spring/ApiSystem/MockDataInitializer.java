@@ -276,8 +276,15 @@ public class MockDataInitializer implements CommandLineRunner {
                             }
                             String mensagemFinal = sb.substring(0, 200);
 
+                            List<GrupoMuscular> gruposVariados = switch (resumoIndex % 4) {
+                                case 0 -> List.of(GrupoMuscular.PEITO, GrupoMuscular.TRICEPS, GrupoMuscular.OMBRO);
+                                case 1 -> List.of(GrupoMuscular.COSTAS, GrupoMuscular.BICEPS, GrupoMuscular.TRAPEZIO);
+                                case 2 -> List.of(GrupoMuscular.QUADRICEPS, GrupoMuscular.POSTERIOR,
+                                        GrupoMuscular.GLUTEO, GrupoMuscular.PANTURRILHA);
+                                default -> List.of(GrupoMuscular.ABDOMEN, GrupoMuscular.ANTEBRACO);
+                            };
                             ResumoAgendamento resumo = new ResumoAgendamento(null, aluno, personal, agendamentoSalvo,
-                                    mensagemFinal, List.of(GrupoMuscular.PEITO, GrupoMuscular.COSTAS));
+                                    mensagemFinal, gruposVariados);
                             resumoAgendamentoRepository.save(resumo);
                             resumoIndex++;
                             
