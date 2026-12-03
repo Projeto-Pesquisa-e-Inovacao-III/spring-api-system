@@ -79,6 +79,10 @@ public class SecurityConfig {
                                                         "/api/password-reset/**").permitAll();
 
                                         // Compartilhadas
+                                        auth.requestMatchers(HttpMethod.GET,
+                                                        "/api/agendamentos/*/metricas-treino")
+                                                        .hasAnyAuthority("ROLE_PERSONAL", "ROLE_ADMIN");
+
                                         auth.requestMatchers(
                                                         "/api/personais/*/horarios-disponiveis",
                                                         "/api/agendamentos/**",

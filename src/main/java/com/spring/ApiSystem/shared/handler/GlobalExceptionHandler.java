@@ -2,6 +2,9 @@ package com.spring.ApiSystem.shared.handler;
 
 import com.spring.ApiSystem.shared.exception.CustomApiException;
 import com.spring.ApiSystem.shared.handler.reponse.ErrorResponse;
+import com.spring.ApiSystem.domain.aluno.exception.AlunoNaoExisteException;
+import com.spring.ApiSystem.domain.usuario.exception.NaoAutorizadoException;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -16,6 +19,36 @@ import java.util.Map;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException e) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                e.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.badRequest().body(error);
+    }
+
+    @ExceptionHandler(AlunoNaoExisteException.class)
+    public ResponseEntity<ErrorResponse> handleAlunoNaoExiste(AlunoNaoExisteException e) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                e.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(NaoAutorizadoException.class)
+    public ResponseEntity<ErrorResponse> handleNaoAutorizado(NaoAutorizadoException e) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.FORBIDDEN.value(),
+                e.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
 
     // 1. Captura erros de validação dos DTOs (@Valid, @NotNull, @NotBlank)
     @ExceptionHandler(MethodArgumentNotValidException.class)

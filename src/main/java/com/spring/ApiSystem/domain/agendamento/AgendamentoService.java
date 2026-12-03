@@ -10,6 +10,8 @@ import com.spring.ApiSystem.domain.agendamento.dto.response.ResAgendamentoByDayO
 import com.spring.ApiSystem.domain.agendamento.dto.response.ResCriarAgendamentoDTO;
 import com.spring.ApiSystem.domain.agendamento.dto.response.ResDadoExtraidoDTO;
 import com.spring.ApiSystem.domain.agendamento.dto.response.ResListarConsultoriasRealizadasDTO;
+import com.spring.ApiSystem.domain.agendamento.dto.response.ResDistribuicaoMuscularItemDTO;
+import com.spring.ApiSystem.domain.agendamento.dto.response.ResMetricasTreinoAlunoDTO;
 import com.spring.ApiSystem.domain.agendamento.dto.response.calendario.AgendamentoCalendarioResponse;
 import com.spring.ApiSystem.domain.agendamento.dto.response.detalhes.AgendamentoDetalheResponse;
 import com.spring.ApiSystem.domain.agendamento.dto.response.overview.AgendamentoOverviewResponse;
@@ -34,18 +36,24 @@ import com.spring.ApiSystem.domain.produtoexibicao.ProdutoExibicao;
 import com.spring.ApiSystem.domain.produtoexibicao.ProdutoExibicaoService;
 import com.spring.ApiSystem.domain.produtoexibicao.enums.TipoAula;
 import com.spring.ApiSystem.domain.resumoagendamento.ResumoAgendamentoService;
+import com.spring.ApiSystem.domain.resumoagendamento.ResumoAgendamento;
+import com.spring.ApiSystem.domain.resumoagendamento.ResumoAgendamentoRepository;
 import com.spring.ApiSystem.domain.resumoagendamento.dto.req.ReqCadastrarResumoAgendamentoDTO;
 import com.spring.ApiSystem.domain.resumoagendamento.dto.res.ResResumoDTO;
+import com.spring.ApiSystem.domain.resumoagendamento.enums.GrupoMuscular;
 import com.spring.ApiSystem.domain.usuario.enums.Role;
 import com.spring.ApiSystem.domain.usuario.Usuario;
 import com.spring.ApiSystem.domain.usuario.exception.AlunoTemAcessoApenasException;
 import com.spring.ApiSystem.domain.usuario.exception.PersonalTemAcessoApenasException;
 import com.spring.ApiSystem.domain.usuario.exception.UsuarioNaoEncontradoException;
+import com.spring.ApiSystem.domain.usuario.exception.NaoAutorizadoException;
 import com.spring.ApiSystem.domain.usuario.security.JpaUserDetailsService;
 import com.spring.ApiSystem.shared.enums.DiaSemana;
 import com.spring.ApiSystem.shared.exception.DateEndAfterBeginException;
 import com.spring.ApiSystem.shared.exception.DateBeginAndEndNecessaryException;
 import com.spring.ApiSystem.shared.service.AiService;
+import com.spring.ApiSystem.shared.exception.CustomApiException;
+import org.springframework.http.HttpStatus;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.data.domain.Page;
@@ -56,9 +64,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map;
+import java.util.Comparator;
 
 @Service
 public class AgendamentoService {
@@ -74,6 +87,7 @@ public class AgendamentoService {
     private final AlunoService alunoService;
     private final EnderecoService enderecoService;
     private final ResumoAgendamentoService resumoAgendamentoService;
+    private final ResumoAgendamentoRepository resumoAgendamentoRepository;
     private final AgendamentoMapper agendamentoMapper;
     private final HistoricoAgendamentoService historicoAgendamentoService;
     private final JpaUserDetailsService jpaUserDetailsService;
@@ -93,7 +107,8 @@ public class AgendamentoService {
             JpaUserDetailsService jpaUserDetailsService,
             AiService aiService,
             AgendamentoEventPublisher agendamentoEventPublisher,
-            ProdutoExibicaoService produtoExibicaoService) {
+            ProdutoExibicaoService produtoExibicaoService,
+            ResumoAgendamentoRepository resumoAgendamentoRepository) {
         this.agendamentoRepository = agendamentoRepository;
         this.personalService = personalService;
         this.produtoContratadoService = produtoContratadoService;
@@ -106,6 +121,7 @@ public class AgendamentoService {
         this.resumoAgendamentoService = resumoAgendamentoService;
         this.produtoExibicaoService = produtoExibicaoService;
         this.aiService = aiService;
+        this.resumoAgendamentoRepository = resumoAgendamentoRepository;
     }
 
     public ResDadoExtraidoDTO gerarDadosAgendamento(String textoAgendamento){
@@ -619,6 +635,102 @@ public class AgendamentoService {
 
     public Page<ResResumoDTO> pegarAgendamentosComResumoPorAlunoId(Long alunoId, Pageable pageable){
         return resumoAgendamentoService.pegarResumoAlunoComAgendamento(alunoId, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public ResMetricasTreinoAlunoDTO consultarMetricasTreinoAluno(Long alunoId, Integer dias) {
+        Usuario usuarioLogado = jpaUserDetailsService.getCurrentUser();
+        if (!usuarioLogado.isPersonal() && !usuarioLogado.isAdmin()) {
+            throw new NaoAutorizadoException(
+                    "Apenas personais e administradores podem consultar métricas de treino do aluno."
+            );
+        }
+
+        int periodoDias = dias == null ? 90 : dias;
+        if (periodoDias < 1 || periodoDias > 365) {
+            throw new CustomApiException(
+                    "O período em dias deve estar entre 1 e 365.",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        alunoService.buscarPorId(alunoId);
+
+        LocalDateTime agora = LocalDateTime.now();
+        LocalDateTime inicio = agora.minusDays(periodoDias);
+        LocalDate dataInicio = inicio.toLocalDate();
+        LocalDate dataFim = agora.toLocalDate();
+
+        long totalTreinosLong = agendamentoRepository.countByAlunoIdAndStatusAndPeriodo(
+                alunoId,
+                AgendamentoStatus.CONCLUIDO,
+                inicio,
+                agora
+        );
+        int totalTreinosConcluidos = (int) totalTreinosLong;
+        double frequenciaSemanal = totalTreinosConcluidos == 0
+                ? 0.0
+                : arredondarUmaCasa(totalTreinosConcluidos / (periodoDias / 7.0));
+
+        EnumMap<GrupoMuscular, Integer> contadores = new EnumMap<>(GrupoMuscular.class);
+        for (GrupoMuscular grupo : GrupoMuscular.values()) {
+            contadores.put(grupo, 0);
+        }
+
+        List<ResumoAgendamento> resumos = resumoAgendamentoRepository
+                .findByAlunoIdAndAgendamentoStatusAndPeriodo(
+                        alunoId,
+                        AgendamentoStatus.CONCLUIDO,
+                        inicio,
+                        agora
+                );
+
+        int totalOcorrencias = 0;
+        for (ResumoAgendamento resumo : resumos) {
+            if (resumo.getGrupoMuscular() == null) {
+                continue;
+            }
+            for (GrupoMuscular grupo : resumo.getGrupoMuscular()) {
+                if (grupo == null) {
+                    continue;
+                }
+                contadores.put(grupo, contadores.get(grupo) + 1);
+                totalOcorrencias++;
+            }
+        }
+
+        int maxTreinosGrupo = 0;
+        List<ResDistribuicaoMuscularItemDTO> distribuicao = new ArrayList<>();
+        for (GrupoMuscular grupo : GrupoMuscular.values()) {
+            int quantidade = contadores.get(grupo);
+            maxTreinosGrupo = Math.max(maxTreinosGrupo, quantidade);
+            double percentual = totalOcorrencias == 0
+                    ? 0.0
+                    : arredondarUmaCasa((quantidade * 100.0) / totalOcorrencias);
+            distribuicao.add(new ResDistribuicaoMuscularItemDTO(grupo, quantidade, percentual));
+        }
+
+        distribuicao.sort(
+                Comparator.comparingInt(ResDistribuicaoMuscularItemDTO::quantidade).reversed()
+                        .thenComparingInt(item -> item.grupoMuscular().ordinal())
+        );
+
+        return new ResMetricasTreinoAlunoDTO(
+                alunoId,
+                periodoDias,
+                dataInicio,
+                dataFim,
+                totalTreinosConcluidos,
+                frequenciaSemanal,
+                maxTreinosGrupo,
+                distribuicao
+        );
+    }
+
+    private double arredondarUmaCasa(double valor) {
+        return BigDecimal.valueOf(valor)
+                .setScale(1, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
     private Usuario obterUsuarioAutenticado() { return jpaUserDetailsService.getCurrentUser(); }

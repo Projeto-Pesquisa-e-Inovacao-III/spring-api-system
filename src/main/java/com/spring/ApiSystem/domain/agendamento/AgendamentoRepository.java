@@ -27,6 +27,21 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     List<Agendamento> findAgendamentoByAluno_Id(Long alunoId);
 
     @Query("""
+        SELECT COUNT(a)
+        FROM agendamento a
+        WHERE a.aluno.id = :alunoId
+          AND a.status = :status
+          AND a.data >= :dataInicio
+          AND a.data <= :dataFim
+    """)
+    long countByAlunoIdAndStatusAndPeriodo(
+            @Param("alunoId") Long alunoId,
+            @Param("status") AgendamentoStatus status,
+            @Param("dataInicio") LocalDateTime dataInicio,
+            @Param("dataFim") LocalDateTime dataFim
+    );
+
+    @Query("""
         SELECT a FROM agendamento a
         WHERE a.personal.id = :personalId
           AND a.diaSemana = :diaSemana

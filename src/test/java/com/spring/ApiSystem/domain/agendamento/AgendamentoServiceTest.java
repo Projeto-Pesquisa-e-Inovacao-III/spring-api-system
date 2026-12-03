@@ -16,8 +16,11 @@ import com.spring.ApiSystem.domain.personal.PersonalService;
 import com.spring.ApiSystem.domain.produtocontratado.ProdutoContratadoService;
 import com.spring.ApiSystem.domain.produtoexibicao.enums.TipoAula;
 import com.spring.ApiSystem.domain.resumoagendamento.ResumoAgendamentoService;
+import com.spring.ApiSystem.domain.resumoagendamento.ResumoAgendamento;
+import com.spring.ApiSystem.domain.resumoagendamento.ResumoAgendamentoRepository;
 import com.spring.ApiSystem.domain.resumoagendamento.dto.req.ReqCadastrarResumoAgendamentoDTO;
 import com.spring.ApiSystem.domain.resumoagendamento.enums.GrupoMuscular;
+import com.spring.ApiSystem.domain.agendamento.dto.response.ResMetricasTreinoAlunoDTO;
 import com.spring.ApiSystem.domain.usuario.Usuario;
 import com.spring.ApiSystem.domain.usuario.enums.Role;
 import com.spring.ApiSystem.domain.usuario.security.JpaUserDetailsService;
@@ -37,6 +40,9 @@ import java.util.Set;
 
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.spring.ApiSystem.domain.usuario.exception.NaoAutorizadoException;
+import com.spring.ApiSystem.shared.exception.CustomApiException;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Testes do AgendamentoService - Resumo Agendamento")
@@ -59,6 +65,9 @@ class AgendamentoServiceTest {
 
     @Mock
     private ResumoAgendamentoService resumoAgendamentoService;
+
+    @Mock
+    private ResumoAgendamentoRepository resumoAgendamentoRepository;
 
     @Mock
     private AgendamentoMapper agendamentoMapper;
@@ -136,6 +145,56 @@ class AgendamentoServiceTest {
         verify(agendamentoRepository, never()).save(any());
         verify(historicoAgendamentoService, never()).cadastrar(any(), any());
         verify(agendamentoEventPublisher, never()).publishAgendamentoConcluidoEvent(any());
+    }
+
+    @Test
+    @DisplayName("Deve calcular métricas de treino concluído e distribuição muscular")
+    void deveConsultarMetricasTreinoAluno() {
+        Aluno aluno = new Aluno();
+        aluno.setId(42L);
+
+        ResumoAgendamento resumo = new ResumoAgendamento();
+        resumo.setGrupoMuscular(List.of(
+                GrupoMuscular.CHEST,
+                GrupoMuscular.TRICEPS,
+                GrupoMuscular.SHOULDERS
+        ));
+
+        when(jpaUserDetailsService.getCurrentUser()).thenReturn(usuarioPersonal);
+        when(alunoService.buscarPorId(42L)).thenReturn(aluno);
+        when(agendamentoRepository.countByAlunoIdAndStatusAndPeriodo(
+                eq(42L), eq(AgendamentoStatus.CONCLUIDO), any(LocalDateTime.class), any(LocalDateTime.class)
+        )).thenReturn(26L);
+        when(resumoAgendamentoRepository.findByAlunoIdAndAgendamentoStatusAndPeriodo(
+                eq(42L), eq(AgendamentoStatus.CONCLUIDO), any(LocalDateTime.class), any(LocalDateTime.class)
+        )).thenReturn(List.of(resumo));
+
+        ResMetricasTreinoAlunoDTO resultado = agendamentoService.consultarMetricasTreinoAluno(42L, 90);
+
+        assertEquals(42L, resultado.alunoId());
+        assertEquals(26, resultado.totalTreinosConcluidos());
+        assertEquals(2.0, resultado.frequenciaSemanal());
+        assertEquals(GrupoMuscular.values().length, resultado.distribuicaoMuscular().size());
+        assertEquals(1, resultado.maxTreinosGrupo());
+    }
+
+    @Test
+    @DisplayName("Deve rejeitar aluno sem autorização e dias fora da faixa")
+    void deveValidarPermissaoEDiasDasMetricas() {
+        Usuario usuarioAluno = new Usuario();
+        usuarioAluno.setRoles(Set.of(Role.ALUNO));
+        when(jpaUserDetailsService.getCurrentUser()).thenReturn(usuarioAluno);
+
+        assertThrows(
+                NaoAutorizadoException.class,
+                () -> agendamentoService.consultarMetricasTreinoAluno(42L, 90)
+        );
+
+        when(jpaUserDetailsService.getCurrentUser()).thenReturn(usuarioPersonal);
+        assertThrows(
+                CustomApiException.class,
+                () -> agendamentoService.consultarMetricasTreinoAluno(42L, 366)
+        );
     }
 
     private Agendamento criarAgendamentoPendente(LocalDateTime data) {

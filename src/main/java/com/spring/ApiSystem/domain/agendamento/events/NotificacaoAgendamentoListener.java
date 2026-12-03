@@ -12,10 +12,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.time.format.DateTimeFormatter;
+
 @Component
 public class NotificacaoAgendamentoListener implements AgendamentoListener {
 
     private static final Logger log = LoggerFactory.getLogger(NotificacaoAgendamentoListener.class);
+    private static final DateTimeFormatter DATA_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter HORA_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     private final EmailService emailService;
     private final NotificationWebSocketService notificationWebSocketService;
@@ -35,6 +39,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
     public void onAgendamentoCreated(Agendamento agendamento) {
         Aluno aluno = agendamento.getAluno();
         Personal personal = agendamento.getPersonal();
+        String dataFormatada = formatarData(agendamento);
+        String horaFormatada = formatarHora(agendamento);
 
         Email emailAluno = new Email(
                 aluno.getEmail(),
@@ -42,8 +48,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 String.format("Olá %s,<br><br>Seu agendamento com o personal %s para data %s às %s foi enviado para aprovação.<br><br>Obrigado por escolher nossos serviços.",
                         aluno.getNome(),
                         personal.getNome(),
-                        agendamento.getData().toLocalDate().toString(),
-                        agendamento.getData().toLocalTime().toString())
+                        dataFormatada,
+                        horaFormatada)
         );
         emailService.enviarEmail(emailAluno);
         notificarUsuario(
@@ -51,8 +57,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 "Confirmação de Agendamento",
                 String.format("Seu agendamento com o personal %s para %s às %s foi enviado para aprovação.",
                         personal.getNome(),
-                        agendamento.getData().toLocalDate(),
-                        agendamento.getData().toLocalTime()),
+                        dataFormatada,
+                        horaFormatada),
                 "AGENDAMENTO_CRIADO",
                 "aluno",
                 agendamento.getId()
@@ -64,8 +70,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 String.format("Olá %s,<br><br>Você recebeu um novo agendamento do aluno %s para data %s às %s. Por favor, revise e aprove ou recuse o agendamento.<br><br>Atenciosamente,<br>Equipe da Plataforma.",
                         personal.getNome(),
                         aluno.getNome(),
-                        agendamento.getData().toLocalDate().toString(),
-                        agendamento.getData().toLocalTime().toString())
+                        dataFormatada,
+                        horaFormatada)
         );
         emailService.enviarEmail(emailPersonal);
         notificarUsuario(
@@ -73,8 +79,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 "Novo Agendamento Recebido",
                 String.format("Você recebeu um novo agendamento de %s para %s às %s.",
                         aluno.getNome(),
-                        agendamento.getData().toLocalDate(),
-                        agendamento.getData().toLocalTime()),
+                        dataFormatada,
+                        horaFormatada),
                 "AGENDAMENTO_CRIADO",
                 "personal",
                 agendamento.getId()
@@ -84,6 +90,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
     @Override
     public void onReagendamentoCreated(Agendamento agendamento, Usuario usuario) {
         Usuario destinatario = obterDestinatario(agendamento, usuario);
+        String dataFormatada = formatarData(agendamento);
+        String horaFormatada = formatarHora(agendamento);
 
         String recipientSolicitante = usuario.isAluno() ? "aluno" : "personal";
         String recipientDestinatario = destinatario.isAluno() ? "aluno" : "personal";
@@ -94,8 +102,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 String.format("Olá %s,<br><br>Seu Reagendamento com %s para data %s às %s foi enviado para aprovação.<br><br>Obrigado por escolher nossos serviços.",
                         usuario.getNome(),
                         destinatario.getNome(),
-                        agendamento.getData().toLocalDate().toString(),
-                        agendamento.getData().toLocalTime().toString())
+                        dataFormatada,
+                        horaFormatada)
         );
         emailService.enviarEmail(emailSolicitante);
         notificarUsuario(
@@ -103,8 +111,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 "Solicitação de reagendamento de Agendamento",
                 String.format("Seu reagendamento com %s para %s às %s foi enviado para aprovação.",
                         destinatario.getNome(),
-                        agendamento.getData().toLocalDate(),
-                        agendamento.getData().toLocalTime()),
+                        dataFormatada,
+                        horaFormatada),
                 "AGENDAMENTO_REAGENDADO",
                 recipientSolicitante,
                 agendamento.getId()
@@ -116,8 +124,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 String.format("Olá %s,<br><br>Você recebeu uma solicitação de reagendamento de %s para data %s às %s. Por favor, revise e aprove ou recuse o reagendamento.<br><br>Atenciosamente,<br>Equipe da Plataforma.",
                         destinatario.getNome(),
                         usuario.getNome(),
-                        agendamento.getData().toLocalDate().toString(),
-                        agendamento.getData().toLocalTime().toString())
+                        dataFormatada,
+                        horaFormatada)
         );
         emailService.enviarEmail(emailDestinatario);
         notificarUsuario(
@@ -125,8 +133,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 "Novo Reagendamento Recebido",
                 String.format("Você recebeu uma solicitação de reagendamento de %s para %s às %s.",
                         usuario.getNome(),
-                        agendamento.getData().toLocalDate(),
-                        agendamento.getData().toLocalTime()),
+                        dataFormatada,
+                        horaFormatada),
                 "AGENDAMENTO_REAGENDADO",
                 recipientDestinatario,
                 agendamento.getId()
@@ -137,6 +145,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
     public void onCancelamentoAgendamento(Agendamento agendamento, Usuario usuario) {
         Usuario destinatario = obterDestinatario(agendamento, usuario);
         String recipient = destinatario.isAluno() ? "aluno" : "personal";
+        String dataFormatada = formatarData(agendamento);
+        String horaFormatada = formatarHora(agendamento);
 
         Email emailCancelamento = new Email(
                 destinatario.getEmail(),
@@ -144,8 +154,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 String.format("Olá %s,<br><br>Informamos que %s cancelou o agendamento para a data %s às %s.<br><br>Se tiver alguma dúvida, entre em contato conosco.<br><br>Atenciosamente,<br>Equipe da Plataforma.",
                         destinatario.getNome(),
                         usuario.getNome(),
-                        agendamento.getData().toLocalDate().toString(),
-                        agendamento.getData().toLocalTime().toString())
+                        dataFormatada,
+                        horaFormatada)
         );
         emailService.enviarEmail(emailCancelamento);
         notificarUsuario(
@@ -153,8 +163,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 "Agendamento Cancelado",
                 String.format("%s cancelou o agendamento para %s às %s.",
                         usuario.getNome(),
-                        agendamento.getData().toLocalDate(),
-                        agendamento.getData().toLocalTime()),
+                        dataFormatada,
+                        horaFormatada),
                 "AGENDAMENTO_CANCELADO",
                 recipient,
                 agendamento.getId()
@@ -165,6 +175,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
     public void onConclusaoAgendamento(Agendamento agendamento) {
         Aluno aluno = agendamento.getAluno();
         Personal personal = agendamento.getPersonal();
+        String dataFormatada = formatarData(agendamento);
+        String horaFormatada = formatarHora(agendamento);
 
         Email emailConclusao = new Email(
                 aluno.getEmail(),
@@ -172,8 +184,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 String.format("Olá %s,<br><br>Seu agendamento com %s para data %s às %s foi concluído com sucesso.<br><br>Atenciosamente,<br>Equipe da Plataforma.",
                         aluno.getNome(),
                         personal.getNome(),
-                        agendamento.getData().toLocalDate().toString(),
-                        agendamento.getData().toLocalTime().toString())
+                        dataFormatada,
+                        horaFormatada)
         );
         emailService.enviarEmail(emailConclusao);
         notificarUsuario(
@@ -181,8 +193,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 "Agendamento Concluído",
                 String.format("Seu agendamento com %s para %s às %s foi concluído com sucesso.",
                         personal.getNome(),
-                        agendamento.getData().toLocalDate(),
-                        agendamento.getData().toLocalTime()),
+                        dataFormatada,
+                        horaFormatada),
                 "AGENDAMENTO_CONCLUIDO",
                 "aluno",
                 agendamento.getId()
@@ -193,6 +205,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
     public void onAprovacaoAgendamento(Agendamento agendamento, Usuario usuario) {
         Usuario destinatario = obterDestinatario(agendamento, usuario);
         String recipient = destinatario.isAluno() ? "aluno" : "personal";
+        String dataFormatada = formatarData(agendamento);
+        String horaFormatada = formatarHora(agendamento);
 
         Email emailAprovacao = new Email(
                 destinatario.getEmail(),
@@ -200,8 +214,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 String.format("Olá %s,<br><br>Seu agendamento com %s para data %s às %s foi aprovado.<br><br>Atenciosamente,<br>Equipe da Plataforma.",
                         destinatario.getNome(),
                         usuario.getNome(),
-                        agendamento.getData().toLocalDate().toString(),
-                        agendamento.getData().toLocalTime().toString())
+                        dataFormatada,
+                        horaFormatada)
         );
         emailService.enviarEmail(emailAprovacao);
         notificarUsuario(
@@ -209,8 +223,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 "Agendamento Aprovado",
                 String.format("Seu agendamento com %s para %s às %s foi aprovado.",
                         usuario.getNome(),
-                        agendamento.getData().toLocalDate(),
-                        agendamento.getData().toLocalTime()),
+                        dataFormatada,
+                        horaFormatada),
                 "AGENDAMENTO_APROVADO",
                 recipient,
                 agendamento.getId()
@@ -219,14 +233,17 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
 
     @Override
     public void onAusenciaRegistradaPersonal(Agendamento agendamento) {
+        String dataFormatada = formatarData(agendamento);
+        String horaFormatada = formatarHora(agendamento);
+
         Email email = new Email(
                 agendamento.getAluno().getEmail(),
                 "Registro de Ausência",
                 String.format("Olá %s,<br><br>Informamos que %s registrou uma ausência para o agendamento na data %s às %s.<br>O saldo do agendamento retornará à sua conta em breve.<br><br>Por favor, entre em contato para mais informações.<br><br>Atenciosamente,<br>Equipe da Plataforma.",
                         agendamento.getAluno().getNome(),
                         agendamento.getPersonal().getNome(),
-                        agendamento.getData().toLocalDate().toString(),
-                        agendamento.getData().toLocalTime().toString())
+                        dataFormatada,
+                        horaFormatada)
         );
         emailService.enviarEmail(email);
         notificarUsuario(
@@ -234,8 +251,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 "Registro de Ausência",
                 String.format("%s registrou uma ausência para o agendamento em %s às %s.",
                         agendamento.getPersonal().getNome(),
-                        agendamento.getData().toLocalDate(),
-                        agendamento.getData().toLocalTime()),
+                        dataFormatada,
+                        horaFormatada),
                 "AGENDAMENTO_AUSENCIA",
                 "aluno",
                 agendamento.getId()
@@ -244,14 +261,17 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
 
     @Override
     public void onAusenciaRegistradaAluno(Agendamento agendamento) {
+        String dataFormatada = formatarData(agendamento);
+        String horaFormatada = formatarHora(agendamento);
+
         Email email = new Email(
                 agendamento.getAluno().getEmail(),
                 "Registro de Ausência",
                 String.format("Olá %s,<br><br>Informamos que %s registrou sua ausência para o agendamento na data %s às %s.<br><br>Por favor, entre em contato para mais informações.<br><br>Atenciosamente,<br>Equipe da Plataforma.",
                         agendamento.getAluno().getNome(),
                         agendamento.getPersonal().getNome(),
-                        agendamento.getData().toLocalDate().toString(),
-                        agendamento.getData().toLocalTime().toString())
+                        dataFormatada,
+                        horaFormatada)
         );
         emailService.enviarEmail(email);
         notificarUsuario(
@@ -259,8 +279,8 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 "Registro de Ausência",
                 String.format("%s registrou sua ausência para o agendamento em %s às %s.",
                         agendamento.getPersonal().getNome(),
-                        agendamento.getData().toLocalDate(),
-                        agendamento.getData().toLocalTime()),
+                        dataFormatada,
+                        horaFormatada),
                 "AGENDAMENTO_AUSENCIA",
                 "aluno",
                 agendamento.getId()
@@ -269,14 +289,17 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
 
     @Override
     public void onAusenciaRegistradaAlunoJustificado(Agendamento agendamento) {
+        String dataFormatada = formatarData(agendamento);
+        String horaFormatada = formatarHora(agendamento);
+
         Email email = new Email(
                 agendamento.getAluno().getEmail(),
                 "Justificativa de Ausência Aceita",
                 String.format("Olá %s,<br><br>Informamos que %s registrou sua ausência para o agendamento na data %s às %s.<br>O saldo do agendamento retornará à sua conta em breve.<br><br>Atenciosamente,<br>Equipe da Plataforma.",
                         agendamento.getAluno().getNome(),
                         agendamento.getPersonal().getNome(),
-                        agendamento.getData().toLocalDate().toString(),
-                        agendamento.getData().toLocalTime().toString())
+                        dataFormatada,
+                        horaFormatada)
         );
         emailService.enviarEmail(email);
         notificarUsuario(
@@ -284,12 +307,20 @@ public class NotificacaoAgendamentoListener implements AgendamentoListener {
                 "Justificativa de Ausência Aceita",
                 String.format("%s justificou a ausência do agendamento em %s às %s.",
                         agendamento.getPersonal().getNome(),
-                        agendamento.getData().toLocalDate(),
-                        agendamento.getData().toLocalTime()),
+                        dataFormatada,
+                        horaFormatada),
                 "AGENDAMENTO_AUSENCIA_JUSTIFICADA",
                 "aluno",
                 agendamento.getId()
         );
+    }
+
+    private String formatarData(Agendamento agendamento) {
+        return agendamento.getData().format(DATA_FORMATTER);
+    }
+
+    private String formatarHora(Agendamento agendamento) {
+        return agendamento.getData().format(HORA_FORMATTER);
     }
 
     private Usuario obterDestinatario(Agendamento agendamento, Usuario usuario) {
