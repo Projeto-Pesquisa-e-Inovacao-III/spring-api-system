@@ -8,13 +8,10 @@ Tipo de Agendamento:
 Anamnese:
 {anamnese}
 
-Histórico de agendamentos anteriores:
-{resumoAgendamentos}
+Grupos musculares selecionados para este treino:
+{gruposMuscularesSelecionados}
 
-Todos os grupos musculares disponíveis:
-{todosGruposMusculares}
-
-Grupos musculares trabalhados na última sessão:
-{gruposMusculares}
+Exercícios disponíveis no catálogo:
+{exerciciosCandidatos}
 
 A resposta deve seguir o formato definido (Objetivo do treino, Nível de intensidade, Grupos musculares principais, Exercícios e Cuidados).
