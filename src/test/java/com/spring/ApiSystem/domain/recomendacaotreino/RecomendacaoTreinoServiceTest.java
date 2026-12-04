@@ -30,6 +30,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.retry.TransientAiException;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 
@@ -41,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.inOrder;
@@ -333,6 +335,9 @@ class RecomendacaoTreinoServiceTest {
     }
 
     private void configurarFluxoSemCandidatos() {
+        when(aiService.carregarPromptTemplate(anyString())).thenAnswer(invocation ->
+                new PromptTemplate(new ClassPathResource(invocation.getArgument(0)))
+        );
         when(recomendacaoTreinoRepository.findById(10L)).thenReturn(Optional.empty());
         when(agendamentoService.buscarAgendamentoPorId(10L))
                 .thenReturn(agendamentoAprovado());

@@ -29,7 +29,6 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.retry.NonTransientAiException;
 import org.springframework.ai.retry.TransientAiException;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionException;
@@ -78,11 +77,13 @@ public class RecomendacaoTreinoService {
         PaginaCursor<ResResumoAgendamentoAlunoDTO> resumoAgendamento = carregarResumoAgendamento(alunoId);
 
         PromptTemplate promptSelecaoSystem =
-                carregarPromptTemplate("prompts/selecao_grupos_musculares_system.st");
+                aiService.carregarPromptTemplate("prompts/selecao_grupos_musculares_system.st");
         PromptTemplate promptSelecaoUser =
-                carregarPromptTemplate("prompts/selecao_grupos_musculares.st");
-        PromptTemplate promptSystem = carregarPromptTemplate("prompts/recomendacao_treino_system.st");
-        PromptTemplate promptUser = carregarPromptTemplate("prompts/recomendacao_treino.st");
+                aiService.carregarPromptTemplate("prompts/selecao_grupos_musculares.st");
+        PromptTemplate promptSystem =
+                aiService.carregarPromptTemplate("prompts/recomendacao_treino_system.st");
+        PromptTemplate promptUser =
+                aiService.carregarPromptTemplate("prompts/recomendacao_treino.st");
 
         List<GrupoMuscular> gruposSelecionados = selecionarGruposMusculares(
                 agendamento,
@@ -250,10 +251,6 @@ public class RecomendacaoTreinoService {
         );
     }
 
-    private PromptTemplate carregarPromptTemplate(String caminho) {
-        return new PromptTemplate(new ClassPathResource(caminho));
-    }
-
     private Prompt montarPromptUser(
             PromptTemplate promptUser,
             Agendamento agendamento,
@@ -266,7 +263,8 @@ public class RecomendacaoTreinoService {
         return promptUser.create(Map.of(
                 "tipoAgendamento", agendamento.getProdutoContratado().getProdutoExibicao().getTipoAula(),
                 "anamnese", anamnese,
-                "gruposMuscularesSelecionados", treinoLlmMapper.formatarGruposTraduzidos(
+                "gruposMuscularesSelecionados",
+                treinoLlmMapper.formatarGruposTraduzidos(
                         gruposSelecionados
                 ),
                 "exerciciosCandidatos", treinoLlmMapper.formatarExercicios(
