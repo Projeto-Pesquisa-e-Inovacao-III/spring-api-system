@@ -188,7 +188,7 @@ public class MockDataInitializer implements CommandLineRunner {
             Endereco endereco = new Endereco(null, "1000", "Apto 12", "", "CASA", adminUser, cep, true);
             enderecoRepository.save(endereco);
 
-            // 3. Create 4 Alunos with Anamnese, Produto Contratado (past), and Agendamentos
+            // 3. Create 4 Alunos with Anamnese, Produto Contratado (2 active, 2 expired), and Agendamentos
             for (int i = 0; i < 4; i++) {
                 // Save Usuario first so Hibernate assigns the id before Aluno (@MapsId) enters
                 // the session
@@ -213,8 +213,14 @@ public class MockDataInitializer implements CommandLineRunner {
                 aluno.setAnamnese(anamnese);
                 alunoRepository.save(aluno);
 
-                ProdutoContratado pc = new ProdutoContratado(null, true, LocalDate.now().minusMonths(i),
-                        LocalDate.now().minusDays(i), 10, aluno, i % 2 == 0 ? p1 : p2);
+                ProdutoExibicao produto = (i == 1) ? p2 : p1;
+                LocalDate dataCompra = LocalDate.now().minusMonths(i);
+                LocalDate dataExpiracao = dataCompra.plusMonths(produto.getDuracaoMes());
+                boolean pacoteAtivo = dataExpiracao.isAfter(LocalDate.now());
+                int saldoAula = pacoteAtivo ? 10 : 0;
+
+                ProdutoContratado pc = new ProdutoContratado(null, pacoteAtivo, dataCompra,
+                        dataExpiracao, saldoAula, aluno, produto);
                 produtoContratadoRepository.save(pc);
 
                 int quantidadeAgendamentos = (i == 0) ? 20 : (i == 1 ? 10 : 1);
@@ -307,32 +313,34 @@ public class MockDataInitializer implements CommandLineRunner {
                     }
                 }
 
-                for (int j = 1; j <= 5; j++) {
-                    LocalDateTime futureDate = LocalDateTime.now().plusDays(i * 5L + j * 2L);
-                    Agendamento agFuture = new Agendamento(null, futureDate, "Agendamento Futuro " + i + "-" + j, endereco, aluno, personal, pc);
-                    agFuture.setDataFim(futureDate.plusHours(1));
-                    agFuture.setDiaSemana(DiaSemana.fromDayOfWeek(futureDate.getDayOfWeek()));
+                if (pacoteAtivo) {
+                    for (int j = 1; j <= 5; j++) {
+                        LocalDateTime futureDate = LocalDateTime.now().plusDays(i * 5L + j * 2L);
+                        Agendamento agFuture = new Agendamento(null, futureDate, "Agendamento Futuro " + i + "-" + j, endereco, aluno, personal, pc);
+                        agFuture.setDataFim(futureDate.plusHours(1));
+                        agFuture.setDiaSemana(DiaSemana.fromDayOfWeek(futureDate.getDayOfWeek()));
 
-                    if (j % 3 == 0) {
-                        agFuture.aprovado();
-                    } else if (j % 3 == 1) {
-                        agFuture.pendenteClienteAprovacao();
+                        if (j % 3 == 0) {
+                            agFuture.aprovado();
+                        } else if (j % 3 == 1) {
+                            agFuture.pendenteClienteAprovacao();
+                        }
+                        // O construtor já define PENDENTE_PERSONAL_APROVACAO por padrão para o else
+                        Agendamento agFutureSalvo = agendamentoRepository.save(agFuture);
+                        HistoricoAgendamento histFuturo = new HistoricoAgendamento(
+                                null,
+                                agFutureSalvo.getData(),
+                                agFutureSalvo.getProdutoContratado().getProdutoExibicao().getTipoAula(),
+                                agFutureSalvo.getDescricao(),
+                                agFutureSalvo.getStatus(),
+                                LocalDateTime.now(),
+                                agFutureSalvo,
+                                adminUser,
+                                agFutureSalvo.getEndereco()
+                        );
+                        histFuturo.setDataFim(agFutureSalvo.getDataFim());
+                        historicoAgendamentoRepository.save(histFuturo);
                     }
-                    // O construtor já define PENDENTE_PERSONAL_APROVACAO por padrão para o else
-                    Agendamento agFutureSalvo = agendamentoRepository.save(agFuture);
-                    HistoricoAgendamento histFuturo = new HistoricoAgendamento(
-                            null,
-                            agFutureSalvo.getData(),
-                            agFutureSalvo.getProdutoContratado().getProdutoExibicao().getTipoAula(),
-                            agFutureSalvo.getDescricao(),
-                            agFutureSalvo.getStatus(),
-                            LocalDateTime.now(),
-                            agFutureSalvo,
-                            adminUser,
-                            agFutureSalvo.getEndereco()
-                    );
-                    histFuturo.setDataFim(agFutureSalvo.getDataFim());
-                    historicoAgendamentoRepository.save(histFuturo);
                 }
             }
 
